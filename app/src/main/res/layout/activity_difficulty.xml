@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <edu.hitsz.ui.TechBackgroundView
+        android:id="@+id/techBg"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/systemTag"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="56dp"
+        android:letterSpacing="0.25"
+        android:text="// SYSTEM ONLINE · 2026"
+        android:textColor="#7FE3FF"
+        android:textSize="11sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/titleEn"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:letterSpacing="0.12"
+        android:shadowColor="#FF35C8FF"
+        android:shadowDx="0"
+        android:shadowDy="0"
+        android:shadowRadius="18"
+        android:text="AIRCRAFT WAR"
+        android:textColor="#EAFBFF"
+        android:textSize="30sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/systemTag" />
+
+    <TextView
+        android:id="@+id/titleCn"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:letterSpacing="0.6"
+        android:text="飞 机 大 战"
+        android:textColor="#9FE8FF"
+        android:textSize="16sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/titleEn" />
+
+    <!-- 分隔线：两侧短线 + 中间光点 -->
+    <View
+        android:id="@+id/lineLeft"
+        android:layout_width="60dp"
+        android:layout_height="1dp"
+        android:layout_marginTop="18dp"
+        android:background="#5535C8FF"
+        app:layout_constraintEnd_toStartOf="@id/centerDot"
+        app:layout_constraintHorizontal_chainStyle="packed"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/titleCn" />
+
+    <View
+        android:id="@+id/centerDot"
+        android:layout_width="5dp"
+        android:layout_height="5dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="8dp"
+        android:background="#CC35C8FF"
+        app:layout_constraintBottom_toBottomOf="@id/lineLeft"
+        app:layout_constraintEnd_toStartOf="@id/lineRight"
+        app:layout_constraintStart_toEndOf="@id/lineLeft"
+        app:layout_constraintTop_toTopOf="@id/lineLeft" />
+
+    <View
+        android:id="@+id/lineRight"
+        android:layout_width="60dp"
+        android:layout_height="1dp"
+        android:background="#5535C8FF"
+        app:layout_constraintBottom_toBottomOf="@id/lineLeft"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/centerDot"
+        app:layout_constraintTop_toTopOf="@id/lineLeft" />
+
+    <TextView
+        android:id="@+id/subTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:letterSpacing="0.18"
+        android:text="单机模式 · 选择难度"
+        android:textColor="#89B6D4"
+        android:textSize="13sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/lineLeft" />
+
+    <LinearLayout
+        android:id="@+id/panel"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="32dp"
+        android:layout_marginTop="26dp"
+        android:layout_marginEnd="32dp"
+        android:background="@drawable/bg_tech_panel"
+        android:orientation="vertical"
+        android:padding="18dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/subTitle">
+
+        <TextView
+            android:id="@+id/btnEasy"
+            android:layout_width="match_parent"
+            android:layout_height="62dp"
+            android:background="@drawable/btn_tech_green"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center"
+            android:letterSpacing="0.12"
+            android:shadowColor="#FF39FF88"
+            android:shadowDx="0"
+            android:shadowDy="0"
+            android:shadowRadius="12"
+            android:text="简 单   EASY"
+            android:textColor="#CFFFE4"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnNormal"
+            android:layout_width="match_parent"
+            android:layout_height="62dp"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/btn_tech_blue"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center"
+            android:letterSpacing="0.12"
+            android:shadowColor="#FF35C8FF"
+            android:shadowDx="0"
+            android:shadowDy="0"
+            android:shadowRadius="12"
+            android:text="中 等   NORMAL"
+            android:textColor="#D6F2FF"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnHard"
+            android:layout_width="match_parent"
+            android:layout_height="62dp"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/btn_tech_orange"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center"
+            android:letterSpacing="0.12"
+            android:shadowColor="#FFFF7A3C"
+            android:shadowDx="0"
+            android:shadowDy="0"
+            android:shadowRadius="12"
+            android:text="困 难   HARD"
+            android:textColor="#FFE2D3"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="18dp"
+            android:layout_marginBottom="14dp"
+            android:background="#2A35C8FF" />
+
+        <TextView
+            android:id="@+id/btnMusic"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:background="@drawable/btn_tech_ghost"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center"
+            android:letterSpacing="0.16"
+            android:text="♪  BGM：ON"
+            android:textColor="#8FD9F7"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <View
+        android:id="@+id/heroGlow"
+        android:layout_width="220dp"
+        android:layout_height="180dp"
+        android:background="@drawable/glow_halo"
+        app:layout_constraintBottom_toBottomOf="@id/heroShowcase"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/heroShowcase" />
+
+    <ImageView
+        android:id="@+id/heroShowcase"
+        android:layout_width="150dp"
+        android:layout_height="150dp"
+        android:layout_marginTop="26dp"
+        android:alpha="0.92"
+        android:scaleType="fitCenter"
+        android:src="@drawable/hero"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/panel" />
+
+    <TextView
+        android:id="@+id/hint"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:letterSpacing="0.18"
+        android:text="拖动战机躲避弹幕 · 撞击即结束"
+        android:textColor="#6288A5"
+        android:textSize="12sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/heroShowcase" />
+
+    <TextView
+        android:id="@+id/footer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="30dp"
+        android:letterSpacing="0.2"
+        android:text="HITSZ · 软件构造实践 · 2026 秋"
+        android:textColor="#4E6E88"
+        android:textSize="11sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

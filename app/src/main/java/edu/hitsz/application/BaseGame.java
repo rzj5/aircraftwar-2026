@@ -5,6 +5,8 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.os.Handler;
+import android.os.Message;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.MotionEvent;
@@ -34,6 +36,7 @@ import edu.hitsz.prop.BaseProp;
 import edu.hitsz.prop.BombProp;
 import edu.hitsz.prop.FreezeProp;
 import edu.hitsz.prop.PropSimpleFactory;
+import edu.hitsz.music.GameAudio;
 
 /**
  * 游戏主循环：从 Swing 的 JPanel + Timer 改成 SurfaceView + 独立渲染线程。
@@ -80,15 +83,27 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
     private float scale = 1f;
     private float offsetX = 0f;
     private float offsetY = 0f;
+    /** Surface 真实像素尺寸，用于背景铺满整屏 */
+    private int surfaceWidth = 0;
+    private int surfaceHeight = 0;
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     /** 记录初始难度参数，重开一局时复原 */
     private double initialEnemySpawnCycle = -1;
     private double initialShootCycle = -1;
 
+    /** 游戏结束消息：渲染线程 sendEmptyMessage，主线程 Handler 接收处理 */
+    public static final int MSG_GAME_OVER = 1;
+    /** 主线程 Handler，由 GameActivity 创建并注入 */
+    private Handler gameOverHandler;
+    /** 保证一局只通知一次，避免 gameOverFlag 多次置位时重复弹窗 */
+    private boolean gameOverNotified = false;
+
     public BaseGame(Context context, String difficulty) {
         super(context);
         // 先加载图片：后面创建英雄机时要用 ImageManager.HERO_IMAGE
         ImageManager.load(context.getApplicationContext());
+        // 音频初始化：音效解码进内存，BGM 之后交给 MusicService
+        GameAudio.init(context);
 
         this.gameDifficulty = difficulty;
         this.superBossFactory = new SuperBossFactory();
@@ -124,6 +139,24 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
     protected void onBeforeSuperBossSpawn() {
     }
 
+    /** GameActivity 注入主线程 Handler，用来接收「游戏结束」消息 */
+    public void setGameOverHandler(Handler handler) {
+        this.gameOverHandler = handler;
+    }
+
+    /** 音乐开关由难度页传入，本局沿用 */
+    public void setMusicEnabled(boolean enabled) {
+        GameAudio.setMusicEnabled(enabled);
+    }
+
+    public int getScore() {
+        return score;
+    }
+
+    public boolean isGameOver() {
+        return gameOverFlag;
+    }
+
     // ==================== SurfaceHolder.Callback ====================
 
     @Override
@@ -133,6 +166,8 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
             initialEnemySpawnCycle = enemySpawnCycle;
             initialShootCycle = shootCycle;
         }
+        // 画面就绪即开始播游戏 BGM（音乐开关关闭时 GameAudio 内部直接忽略）
+        GameAudio.playBgm();
         startGameLoop();
     }
 
@@ -151,6 +186,8 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
         if (width <= 0 || height <= 0) {
             return;
         }
+        surfaceWidth = width;
+        surfaceHeight = height;
         // 等比缩放：整幅游戏画面完整可见，多出来的地方留黑边（不拉伸变形）
         scale = Math.min(width / (float) GameConfig.WINDOW_WIDTH,
                 height / (float) GameConfig.WINDOW_HEIGHT);
@@ -163,6 +200,8 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
     public void surfaceDestroyed(SurfaceHolder holder) {
         Log.d(TAG, "surfaceDestroyed, stopping loop");
         stopGameLoop();
+        // 离开游戏页就停 BGM 并让服务退出
+        GameAudio.stopBgm();
     }
 
     /** 停线程并 join，防止界面销毁后线程还在往已释放的 Surface 上画 */
@@ -215,8 +254,29 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
         crashCheckAction();
         postProcessAction();
         if (heroAircraft.getHp() <= 0) {
-            gameOverFlag = true;
+            triggerGameOver();
         }
+    }
+
+    /**
+     * 游戏结束统一入口（可能被渲染线程多个分支触发）：
+     * 置标志、播音效、停 BGM、并用 Handler 把消息发回主线程。
+     */
+    private void triggerGameOver() {
+        if (gameOverFlag) {
+            return;
+        }
+        gameOverFlag = true;
+        GameAudio.playGameOver();
+        GameAudio.stopBgm();
+        Log.d(TAG, "game over, score=" + score);
+        if (gameOverNotified || gameOverHandler == null) {
+            return;
+        }
+        gameOverNotified = true;
+        // 渲染线程不能直接更新 UI，用 Handler 把消息交给主线程的 GameActivity
+        Message msg = gameOverHandler.obtainMessage(MSG_GAME_OVER, score, 0);
+        msg.sendToTarget();
     }
 
     private void drawFrame() {
@@ -231,11 +291,19 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
             canvas.translate(offsetX, offsetY);
             canvas.scale(scale, scale);
 
-            // 背景上下两张拼接实现无缝滚动
-            canvas.drawBitmap(background, 0, backGroundTop - GameConfig.WINDOW_HEIGHT, null);
-            canvas.drawBitmap(background, 0, backGroundTop, null);
+            // 背景无缝滚动：按「真实可见的设计坐标高度」铺够张数，
+            // 否则手机比 512:768 更竖长时，下方会先露出一块黑色，要等背景滚下来才补齐
+            int bgHeight = background.getHeight();
+            int designBottom = GameConfig.WINDOW_HEIGHT;
+            if (scale > 0 && surfaceHeight > 0) {
+                designBottom = Math.max(designBottom,
+                        (int) Math.ceil(surfaceHeight / (double) scale));
+            }
+            for (int top = backGroundTop - bgHeight; top < designBottom; top += bgHeight) {
+                canvas.drawBitmap(background, 0, top, null);
+            }
             backGroundTop++;
-            if (backGroundTop >= GameConfig.WINDOW_HEIGHT) {
+            if (backGroundTop >= bgHeight) {
                 backGroundTop = 0;
             }
 
@@ -319,7 +387,7 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
     }
 
     /** 重开一局：清空场上对象、复位英雄机与难度参数，再启动渲染线程 */
-    private void restartGame() {
+    public void restartGame() {
         Log.d(TAG, "restart game");
         enemyAircrafts.clear();
         heroBullets.clear();
@@ -330,12 +398,15 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
         shootCounter = 0;
         backGroundTop = 0;
         superBossAlive = false;
+        gameOverNotified = false;
         if (initialEnemySpawnCycle > 0) {
             enemySpawnCycle = initialEnemySpawnCycle;
             shootCycle = initialShootCycle;
         }
         heroAircraft.reset();
         gameOverFlag = false;
+        // 重开一局，BGM 重新开始（若音乐开关关闭则内部忽略）
+        GameAudio.playBgm();
         startGameLoop();
     }
 
@@ -360,6 +431,8 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
                 AbstractAircraft superBoss = superBossFactory.createEnemy();
                 enemyAircrafts.add(superBoss);
                 superBossAlive = true;
+                // Boss 机背景音乐出现时，暂停/替换游戏背景音乐
+                GameAudio.playBossBgm();
             } catch (Exception e) {
                 Log.e(TAG, "create super boss failed", e);
             }
@@ -414,6 +487,7 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
             for (AbstractAircraft enemy : enemyAircrafts) {
                 if (bullet.crash(enemy)) {
                     bullet.vanish();
+                    GameAudio.playBulletHit();   // 英雄子弹击中敌机
                     enemy.decreaseHp(bullet.getPower());
                     if (enemy.getHp() <= 0) {
                         enemy.vanish();
@@ -421,6 +495,8 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
                         dropProp(enemy);
                         if (enemy instanceof SuperBoss) {
                             superBossAlive = false;
+                            // 超级 Boss 被击落，BGM 切回游戏背景音乐
+                            GameAudio.playBgm();
                         }
                     }
                 }
@@ -431,9 +507,10 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
         for (BaseBullet bullet : enemyBullets) {
             if (bullet.crash(heroAircraft)) {
                 bullet.vanish();
+                GameAudio.playBulletHit();   // 敌机子弹击中英雄机
                 heroAircraft.decreaseHp(bullet.getPower());
                 if (heroAircraft.getHp() <= 0) {
-                    gameOverFlag = true;
+                    triggerGameOver();
                 }
             }
         }
@@ -443,7 +520,7 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
             if (enemy.crash(heroAircraft)) {
                 enemy.vanish();
                 heroAircraft.decreaseHp(Integer.MAX_VALUE);
-                gameOverFlag = true;
+                triggerGameOver();
             }
         }
 
@@ -529,6 +606,8 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
     private void handleProp(BaseProp p) {
         Log.d(TAG, "prop picked: " + p.getClass().getSimpleName());
         if (p instanceof BombProp) {
+            // 英雄机与炸弹道具碰撞
+            GameAudio.playBombExplosion();
             BombProp bp = (BombProp) p;
             for (AbstractAircraft e : enemyAircrafts) {
                 bp.addObserver(e);
@@ -541,6 +620,8 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
                 superBossAlive = false;
             }
         } else if (p instanceof FreezeProp) {
+            // 非炸弹道具：吃到补给
+            GameAudio.playGetSupply();
             FreezeProp fp = (FreezeProp) p;
             for (AbstractAircraft e : enemyAircrafts) {
                 fp.addObserver(e);
@@ -550,6 +631,8 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
             }
             fp.notifyFreeze();
         } else {
+            // 非炸弹道具：吃到补给
+            GameAudio.playGetSupply();
             p.active(heroAircraft);
         }
     }

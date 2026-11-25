@@ -39,6 +39,38 @@
 - **采纳了什么**：看 Logcat 发现是手机自动锁屏导致 `surfaceDestroyed`、渲染线程正常退出（不是 bug）；但确实没有重开机制，死亡后只能杀进程。于是加 `FLAG_KEEP_SCREEN_ON`、`surfaceCreated` 里线程判重，以及"GAME OVER 后点击屏幕重开"。
 - **我改了什么**：自己确认了日志顺序 `surfaceDestroyed → render thread exit` 说明线程确实被管住，并手测了点击重开。
 
+# AI 使用日志（实验三 · 页面、音频、线程通信）
+
+## 7. 开局背景下方一道黑边
+
+- **原本想怎么做**：以为是背景图铺放的位置算错了，想直接改 `backGroundTop` 初值。
+- **采纳了什么**：算了一下比例才明白，512×768 的背景等比放到 1440×3200 屏上，`scale=2.8125`，画面只有 1440×2160，上下各多出 520px；原来只画了两张背景（覆盖 −768~768），下方 520px 开局时没有内容，要等背景滚约 185 帧才被第二张盖住。
+- **我改了什么**：把 `drawFrame` 里写死的"画两张"改成按 `designBottom = ceil(surfaceHeight / scale)` 动态算要铺几张，`surfaceChanged` 里记下真实宽高；重新编译后启动 0.9s 截图确认从顶铺到底没有黑条。
+
+## 8. 难度选择页不要照 PPT 样式
+
+- **原本想怎么做**：直接照指导书截图做三个紫色圆角按钮，白底居中，两分钟能写完。
+- **采纳了什么**：明确要求"好看、有科技感、能吸引玩家"，于是改成自绘背景（深空渐变 + 网格 + 循环扫描亮带 + 闪烁星点，靠 `postInvalidateDelayed(24)` 自驱动）+ 霓虹描边按钮（`layer-list` 做外发光、半透明渐变、底部高亮条）+ 标题辉光 + 英雄机展示。
+- **我改了什么**：把按钮从 `Button` 换成 `TextView`（否则 `backgroundTint` 会把自定义 drawable 盖掉），点击反馈改用 `selectableItemBackground` 前景；难度页逻辑放在 `MainActivity`，游戏页拆成新的 `GameActivity` 接收 `Intent` 传来的难度。
+
+## 9. 音频怎么分层
+
+- **原本想怎么做**：想着把 BGM 和音效都塞进 `BaseGame`，用两个静态 `MediaPlayer`/`SoundPool` 字段就完事。
+- **采纳了什么**：按指导书 4.3 拆成 `music` 包：`MyMediaPlayer` 只管长音频，`MySoundPool` 只管短音效，`GameAudio` 作为唯一入口（`BaseGame` 只调它）；BGM 按知识点 4 交给 `MusicService` 用 Intent 指令控制，音效在进程内直接播。
+- **我改了什么**：自己定了 `MusicService` 的五个 action（放 BGM / 放 Boss BGM / 暂停 / 继续 / 停止）；Boss 出现时用"换资源"而不是"再开一个播放器"，保证同一时刻只有一首 BGM；`surfaceDestroyed` 和页面 `onDestroy` 都做了停音乐、释放 SoundPool，避免退出后还在响。
+
+## 10. Boss 切曲与结束音效的落点
+
+- **原本想怎么做**：打算在 `updateGame` 里每帧判断一下有没有 Boss，有就切曲子。
+- **采纳了什么**：每帧判断会重复发指令，改成在"事件点"触发：超级 Boss 加入列表时切 Boss 曲，它被打掉时切回游戏曲；子弹命中双方各播一次 `bullet_hit`，吃炸弹道具播 `bomb_explosion`，吃其它道具播 `get_supply`，死亡播 `game_over` 并停 BGM。
+- **我改了什么**：把原来散落在三处的 `gameOverFlag = true` 收敛成一个 `triggerGameOver()`，保证音效、停曲、通知主线程只做一次。
+
+## 11. 游戏结束怎么通知界面
+
+- **原本想怎么做**：想在渲染线程里直接弹 `Toast`/对话框。
+- **采纳了什么**：指导书知识点 3 说明子线程不能碰 UI，于是 `GameActivity` 在主线程建 `Handler(Looper.getMainLooper())` 并重写 `handleMessage`，`BaseGame` 死亡时 `sendMessage` 把得分带回去，主线程再弹结算框。
+- **我改了什么**：结算框做成深色科技风（`Theme.AircraftWar.Dialog` + 深空底描边 drawable），两个按钮「再来一局」调 `restartGame()`、「返回首页」`finish()`；另外加了 `gameOverNotified` 标志，防止一局弹两次。
+
 ## 尚未采纳 / 自己判断后放弃的建议
 
 - 建议用模拟器替代真机：指导书写明"鼓励使用真机"，最终用 Redmi 真机（Android 15 / API 35）验证，放弃装模拟器。

@@ -6,4 +6,21 @@
     </style>
 
     <style name="Theme.AircraftWar2026" parent="Base.Theme.AircraftWar2026" />
+
+    <!-- 游戏结束结算框：深色科技风，避免白底弹窗和游戏画面割裂 -->
+    <style name="Theme.AircraftWar.Dialog" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/bg_dialog_tech</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:textColorPrimary">#DCF3FF</item>
+        <item name="android:textColorSecondary">#8FD9F7</item>
+        <item name="colorAccent">#49C8E8</item>
+        <item name="android:windowTitleStyle">@style/AircraftWarDialogTitle</item>
+    </style>
+
+    <style name="AircraftWarDialogTitle" parent="android:Widget.TextView">
+        <item name="android:textColor">#8FD9F7</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.12</item>
+    </style>
 </resources>

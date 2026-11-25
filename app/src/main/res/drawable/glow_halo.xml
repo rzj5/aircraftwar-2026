@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 飞机展示背光：径向柔光，让 sprite 边缘融入深空背景 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <gradient
+        android:centerColor="#3A4FD4F0"
+        android:endColor="#0022AACC"
+        android:gradientRadius="80dp"
+        android:type="radial" />
+</shape>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 外发光层 -->
+    <item
+        android:bottom="-5dp"
+        android:left="-5dp"
+        android:right="-5dp"
+        android:top="-5dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#1A39FF88" />
+            <corners android:radius="18dp" />
+        </shape>
+    </item>
+    <!-- 主体：半透明渐变 + 霓虹描边 -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:endColor="#0A07141F"
+                android:startColor="#3339FF88" />
+            <corners android:radius="12dp" />
+            <stroke
+                android:width="1.5dp"
+                android:color="#9939FF88" />
+        </shape>
+    </item>
+    <!-- 底部高亮条 -->
+    <item
+        android:bottom="2dp"
+        android:gravity="bottom"
+        android:height="2dp"
+        android:left="40dp"
+        android:right="40dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#CC39FF88" />
+            <corners android:radius="1dp" />
+        </shape>
+    </item>
+</layer-list>
