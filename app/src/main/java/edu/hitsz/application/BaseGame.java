@@ -70,6 +70,18 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
     protected int enemySpawnCounter = 0;
     protected double shootCycle = 20;
     protected int shootCounter = 0;
+
+    // ===== 难度调参：各模式在构造方法里覆盖这几个值 =====
+    /** 敌机移动速度倍率（作用于工厂生成的 speedX/speedY） */
+    protected double enemySpeedMul = 1.0;
+    /** 敌机血量倍率（作用于工厂生成的血量上限） */
+    protected double enemyHpMul = 1.0;
+    /** 敌方子弹速度倍率 */
+    protected double enemyBulletSpeedMul = 1.0;
+    /** 敌机独立射击周期（帧）：和英雄机的 shootCycle 解耦，避免全屏子弹 */
+    protected double enemyShootCycle = 40;
+    protected int enemyShootCounter = 0;
+
     protected int score = 0;
     protected boolean superBossAlive = false;
     protected volatile boolean gameOverFlag = false;
@@ -396,6 +408,7 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
         score = 0;
         enemySpawnCounter = 0;
         shootCounter = 0;
+        enemyShootCounter = 0;
         backGroundTop = 0;
         superBossAlive = false;
         gameOverNotified = false;
@@ -429,6 +442,7 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
             try {
                 onBeforeSuperBossSpawn();
                 AbstractAircraft superBoss = superBossFactory.createEnemy();
+                applyEnemyDifficulty(superBoss);
                 enemyAircrafts.add(superBoss);
                 superBossAlive = true;
                 // Boss 机背景音乐出现时，暂停/替换游戏背景音乐
@@ -442,26 +456,56 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
             enemySpawnCounter = 0;
             double random = Math.random();
             if (random < 0.5) {
-                enemyAircrafts.add(mobEnemyFactory.createEnemy());
+                addEnemy(mobEnemyFactory);
             } else if (random < 0.8) {
-                enemyAircrafts.add(eliteEnemyFactory.createEnemy());
+                addEnemy(eliteEnemyFactory);
             } else if (random < 0.95) {
-                enemyAircrafts.add(elitePlusEnemyFactory.createEnemy());
+                addEnemy(elitePlusEnemyFactory);
             } else {
-                enemyAircrafts.add(bossEnemyFactory.createEnemy());
+                addEnemy(bossEnemyFactory);
             }
             increaseDifficulty();
         }
     }
 
+    /** 生成敌机并按当前模式的速度/血量倍率调整 */
+    private void addEnemy(EnemyFactory factory) {
+        AbstractAircraft enemy = factory.createEnemy();
+        applyEnemyDifficulty(enemy);
+        enemyAircrafts.add(enemy);
+    }
+
+    private void applyEnemyDifficulty(AbstractAircraft enemy) {
+        if (enemySpeedMul != 1.0) {
+            enemy.setSpeedX((int) Math.round(enemy.getSpeedX() * enemySpeedMul));
+            enemy.setSpeedY((int) Math.round(enemy.getSpeedY() * enemySpeedMul));
+        }
+        if (enemyHpMul != 1.0) {
+            enemy.scaleHp(enemyHpMul);
+        }
+    }
+
     private void shootProcess() {
+        // 英雄机保持自己的射击节奏
         shootCounter++;
         if (shootCounter >= shootCycle) {
             shootCounter = 0;
             heroBullets.addAll(heroAircraft.shoot());
+        }
+
+        // 敌机用自己的节奏开火：原来所有敌机都跟着英雄机的 shootCycle 一起打，
+        // 后期场上一堆敌机时子弹成片，这是「子弹太多」的主因
+        enemyShootCounter++;
+        if (enemyShootCounter >= enemyShootCycle) {
+            enemyShootCounter = 0;
             for (AbstractAircraft enemy : enemyAircrafts) {
-                List<BaseBullet> bs = enemy.shoot();
-                enemyBullets.addAll(bs);
+                for (BaseBullet b : enemy.shoot()) {
+                    if (enemyBulletSpeedMul != 1.0) {
+                        b.setSpeedX((int) Math.round(b.getSpeedX() * enemyBulletSpeedMul));
+                        b.setSpeedY((int) Math.round(b.getSpeedY() * enemyBulletSpeedMul));
+                    }
+                    enemyBullets.add(b);
+                }
             }
         }
     }

@@ -71,6 +71,12 @@
 - **采纳了什么**：指导书知识点 3 说明子线程不能碰 UI，于是 `GameActivity` 在主线程建 `Handler(Looper.getMainLooper())` 并重写 `handleMessage`，`BaseGame` 死亡时 `sendMessage` 把得分带回去，主线程再弹结算框。
 - **我改了什么**：结算框做成深色科技风（`Theme.AircraftWar.Dialog` + 深空底描边 drawable），两个按钮「再来一局」调 `restartGame()`、「返回首页」`finish()`；另外加了 `gameOverNotified` 标志，防止一局弹两次。
 
+## 12. 三个模式都太难（手感调参）
+
+- **原本想怎么做**：觉得只要把敌机数量和出厂间隔的数字改小一点就行。
+- **采纳了什么**：先算了帧率账——渲染是 16ms 一帧（约 60fps），所以 `speedY=5` 相当于 300px/s，在 768 高的设计坐标里 2.5 秒就飞到底；而敌机子弹 `speed=12` 是 720px/s，1 秒就打穿全屏。更要命的是 `shootProcess` 里英雄机和**所有**敌机共用同一个 `shootCycle`，等于每 15~25 帧全屏敌机同时开火，这才是"子弹太多"的根因。
+- **我改了什么**：把敌机的射击节奏拆成独立的 `enemyShootCycle`（简单 55 / 普通 45 / 困难 35 帧），英雄机仍按自己的 `shootCycle`；三个模式各自加了 `enemySpeedMul / enemyHpMul / enemyBulletSpeedMul`，在 `BaseGame.addEnemy()` 里统一乘到工厂产出的敌机上；敌机血量倍率用新加的 `AbstractAircraft.scaleHp()` 同时缩放 `maxHp` 和 `hp`（只改 hp 会被 `setHp` 的上限夹住，也会被加血道具补回原值）；`restartGame()` 里补了 `enemyShootCounter` 归零。
+
 ## 尚未采纳 / 自己判断后放弃的建议
 
 - 建议用模拟器替代真机：指导书写明"鼓励使用真机"，最终用 Redmi 真机（Android 15 / API 35）验证，放弃装模拟器。

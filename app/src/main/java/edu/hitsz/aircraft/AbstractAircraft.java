@@ -119,6 +119,16 @@ public abstract class AbstractAircraft extends AbstractFlyingObject implements G
     }
 
     /**
+     * 按难度倍率整体缩放血量：maxHp 和当前 hp 一起缩放，
+     * 否则只改 hp 会被 setHp 的 maxHp 上限夹住，或者被加血道具补回原血量。
+     */
+    public void scaleHp(double multiplier) {
+        int newMaxHp = Math.max(1, (int) Math.round(this.maxHp * multiplier));
+        this.maxHp = newMaxHp;
+        this.hp = newMaxHp;
+    }
+
+    /**
      * 飞机射击方法
      * @return 可射击对象需实现，返回子弹列表；非可射击对象空实现，返回空列表
      */
