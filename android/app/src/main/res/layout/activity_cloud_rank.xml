@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 云排行榜页面（实验五 PPT 第 16~18 页）：ListView + 刷新 + 服务器地址可改 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#FF10233A"
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/cloud_rank_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="@string/cloud_rank_title"
+        android:textColor="#FFFFFFFF"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:paddingTop="8dp"
+        android:paddingBottom="4dp" />
+
+    <!-- 当前服务器地址：让用户随时看到连的是哪台机器 -->
+    <TextView
+        android:id="@+id/tv_cloud_server"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:textColor="#FF9FD0FF"
+        android:textSize="12sp"
+        android:paddingBottom="6dp" />
+
+    <!-- 状态行：加载中 / 已加载 N 条 / 失败原因 -->
+    <TextView
+        android:id="@+id/tv_cloud_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="@string/cloud_loading"
+        android:textColor="#FF9FB3C8"
+        android:textSize="12sp"
+        android:paddingBottom="6dp" />
+
+    <!-- 表头：排名 / 姓名 / 分数 / 来源 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="12dp"
+        android:paddingEnd="8dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="6dp">
+
+        <TextView
+            android:layout_width="34dp"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/rank_col_rank"
+            android:textColor="#FF9FB3C8"
+            android:textSize="12sp" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:text="@string/rank_col_name"
+            android:textColor="#FF9FB3C8"
+            android:textSize="12sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="72dp"
+            android:gravity="end"
+            android:text="@string/rank_col_score"
+            android:textColor="#FF9FB3C8"
+            android:textSize="12sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:text="@string/cloud_col_source"
+            android:textColor="#FF9FB3C8"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#33FFFFFF" />
+
+    <ListView
+        android:id="@+id/lv_cloud_rank"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="4dp"
+        android:divider="#1AFFFFFF"
+        android:dividerHeight="1dp"
+        android:listSelector="@android:color/transparent"
+        android:scrollbars="vertical" />
+
+    <TextView
+        android:id="@+id/tv_cloud_empty"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:text="@string/cloud_rank_empty"
+        android:textColor="#FF9FB3C8"
+        android:textSize="15sp"
+        android:visibility="gone" />
+
+    <Button
+        android:id="@+id/button_cloud_refresh"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="10dp"
+        android:text="@string/cloud_refresh" />
+
+    <Button
+        android:id="@+id/button_cloud_upload"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="8dp"
+        android:text="@string/cloud_upload_title" />
+
+    <Button
+        android:id="@+id/button_cloud_server"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="8dp"
+        android:text="@string/cloud_server_button" />
+
+    <Button
+        android:id="@+id/button_cloud_back"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="8dp"
+        android:text="@string/back_to_menu" />
+</LinearLayout>

@@ -85,3 +85,52 @@
 - 困难模式进游戏后 Logcat：`HardGame: 困难模式开局，超级Boss血量倍率=1.2`。
 - 普通模式打到 200 分以上时 Logcat：`BaseGame: 生成超级 Boss，血量=300`（无倍率），画面出现巨型 Boss 且可被击落。
 - 困难模式超级 Boss 血量应为 300 × 1.2 = 360：倍率 `1.2`（Logcat 实测）与基础血量 `300`（普通模式 Logcat 实测）都有运行时证据，但**困难模式下未直接观测到超级 Boss 血条**（困难模式节奏快，自动化脚本打到 110 分即结束），360 这一数值由两个实测值按 `SuperBossFactory((int)(300*hpMultiplier))` 推算得出，不作为独立实测结论。
+
+---
+
+## 第 4 轮　实验四：排行榜页 ListView + SQLite 改造
+
+**问题现象**
+实验二/三阶段排行榜页是 `LinearLayout` 动态 `addView` 的临时实现，成绩存在 `context.getFilesDir()/<difficulty>_score.txt`，没有列表适配器、没有删除、没有数据库，不符合《实验四》PPT「ListView + 自定义 Adapter + 删除 + SQLite」的四项硬性要求。
+
+**原因**
+实验四 PPT p4/p9/p12 要求：ListView 纵向排列、第一名高亮、自定义 Adapter + `notifyDataSetChanged()`、行末删除按钮同步移除数据源、`SQLiteOpenHelper` 子类 `RankDbHelper`（`rank.db`，表 `rank(_id INTEGER PRIMARY KEY, name TEXT, score INTEGER, time TEXT)`）、存储实现可替换而对外 DAO 接口不变。
+
+**改动内容**
+- 新增 `adapter/RankAdapter.java`：继承 `BaseAdapter`，实现 `getView/getCount/getItem/getItemId` 四方法；`ViewHolder` 复用 `convertView`；`position == 0` 第一名高亮；Adapter 内部绑定行末删除按钮，点击后通过 DAO 删除并 `notifyDataSetChanged()`。
+- 新增 `dao/RankDbHelper.java`：`SQLiteOpenHelper` 子类，`DB_NAME="rank.db"`、`DB_VERSION=1`，`onCreate` 建表 `rank(_id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, score INTEGER, time TEXT, difficulty TEXT)`，`onUpgrade` 先 DROP 再重建。
+- 改写 `dao/ScoreDaoImpl.java`：类名与构造器签名 `(Context, String)` 不变，`ScoreDao` 接口一字未改；内部由文件读写换成 SQLite CRUD；`difficulty` 作 WHERE 条件实现三档隔离；首次启动把旧 `*_score.txt` 一次性迁入数据库并把原文件重命名为 `.migrated`。
+- 改写 `RankActivity`、`activity_rank.xml`；新增 `item_rank.xml`；`strings.xml` 追加相关文案。
+
+**改动原因**
+PPT 明确要求「数据视图分离」：Activity 与 Adapter 只依赖 `ScoreDao` 接口，存储从文件换成 SQLite 时上层无需改动。保留接口与类名是最小改动的体现。
+
+**实测结果**
+在 `emulator-5554`（API 30）上 10 项全部通过：空榜提示、列表渲染、①高亮、`＋添加 Bob/900`、删除后列表与数据源同步、force-stop 重进数据仍在、`run-as edu.hitsz.aircraftwar cat databases/rank.db` 见 20480 字节、三档难度数据隔离、困难模式 90 分经真实游戏链路写入、旧 txt 迁移成功。截图：`exp4_rank_final.png`。本人复核 `git diff --stat dao/ScoreDao.java` 为空、独立 `assembleDebug` 成功。
+
+---
+
+## 第 5 轮　实验五：联机对战 + 云排行榜（网络功能）
+
+**问题现象**
+原工程无任何网络功能：Manifest 无 INTERNET 权限，客户端无 Socket / HTTP 代码，主菜单无联机入口。不满足《实验五》PPT「联机对战（必做）+ 至少一项其他网络功能（必做）」两项硬性要求。
+
+**原因**
+实验五 PPT 要求：C/S 架构、独立 Java 服务端 `ServerSocket` 监听 8888；客户端子线程联网、Handler 回主线程刷 UI；TCP 一行一帧 JSON（`println`/`readLine`）；Android 9+ 明文流量需 `usesCleartextTraffic`；云排行榜走 OkHttp `POST/GET /api/ranks`。
+
+**改动内容**
+- 新增独立 Java 服务端 `server/`（纯 JDK 17 零依赖）：`BattleServer.java`（8888，配对/转发/结算）、`RankHttpServer.java`（8080，HTTP 云排行榜）、`RankStore.java`（文件持久化）、`ServerMain.java`；`build.sh`/`run.sh`/`README.md`/`test/` 测试脚本。
+- 客户端新增 `net/` 包：`BattleClient.java`（Socket 长连接、子线程 `readLine()`、Handler 主线程回调、报文解析与失败兜底）、`CloudRankClient.java`（OkHttp `enqueue` 异步、Gson 解析、回调切主线程）、`NetConfig.java`（SharedPreferences 记住服务器地址，默认 `10.250.126.251` / `8888` / `http://10.250.126.251:8080`，界面可改）。
+- 新增 `CloudRankActivity` + `activity_cloud_rank.xml` + `CloudRankAdapter`：云排行榜 GET 展示、POST 上传成绩、服务器地址可改、失败提示带实际地址。
+- 新增 `overlay_battle.xml` 联机浮层；`GameActivity` 增加联机分支（`EXTRA_ONLINE`/`EXTRA_SERVER_HOST`/`EXTRA_SERVER_PORT`）：叠浮层显示对手分数与连接状态，我方阵亡先发 DEAD 等服务端结算，双方分数与胜负弹窗后再存成绩跳排行榜。
+- `BaseGame`：分数变化时 `reportScoreIfChanged()` 发 SCORE 帧，阵亡时 `sendDead(score)`；`setBattleClient()` 注入客户端。
+- `MainActivity`：主菜单新增「联机对战」（弹窗填 IP/端口）与「云排行榜」两个入口；`AndroidManifest.xml` 加 INTERNET 权限与 `usesCleartextTraffic="true"`，注册 `CloudRankActivity`。
+- `build.gradle` 加 okhttp 4.12.0（排除 kotlin-stdlib-jdk7/jdk8 + force kotlin-stdlib 1.9.22）与 gson 2.10.1。
+
+**改动原因**
+服务端独立进程便于部署到 PC / 局域网 / 云服务器，手机客户端只负责连接与 UI；默认地址填本机 WLAN IPv4，避免真机上误用模拟器专用地址 `10.0.2.2`。
+
+**实测结果**
+- 服务端 PC 自测 9 组 / 48 断言全过：TCP 15/15、HTTP 15/15、健壮性 6/6、并发 4/4（约 374 req/s）、重启恢复、Ctrl+C 端口释放。
+- 客户端：`gradle clean assembleDebug` → `BUILD SUCCESSFUL in 23s`，APK 18,947,538 字节；`lintDebug` → `BUILD SUCCESSFUL`，Errors 0 / Fatal 0 / Warnings 39；Manifest 权限与 Cleartext、线程边界、换行分帧、失败兜底、计分上报挂点均已静态审查通过。
+- **按用户 2026-12-01 最新要求，未再启动模拟器做双端联调**；双端配对、实时同步、结算在手机上的表现留给用户在真机上验证。详见 `aw/test-report.md`。

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 排行榜页面（实验4 PPT 第 4/6/10 页）：ListView 纵向排列记录 + 底部按钮 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -15,25 +16,100 @@
         android:textColor="#FFFFFFFF"
         android:textSize="22sp"
         android:textStyle="bold"
-        android:paddingTop="16dp"
-        android:paddingBottom="16dp" />
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp" />
 
-    <ScrollView
+    <!-- 表头：排名 / 姓名 / 分数 / 时间（与 item_rank.xml 的列宽保持一致） -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="12dp"
+        android:paddingEnd="8dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="6dp">
+
+        <TextView
+            android:layout_width="34dp"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/rank_col_rank"
+            android:textColor="#FF9FB3C8"
+            android:textSize="12sp" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:text="@string/rank_col_name"
+            android:textColor="#FF9FB3C8"
+            android:textSize="12sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="72dp"
+            android:gravity="end"
+            android:text="@string/rank_col_score"
+            android:textColor="#FF9FB3C8"
+            android:textSize="12sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:text="@string/rank_col_time"
+            android:textColor="#FF9FB3C8"
+            android:textSize="12sp" />
+
+        <!-- 与 item_rank.xml 中删除按钮同宽，保证表头列对齐 -->
+        <View
+            android:layout_width="46dp"
+            android:layout_height="1dp" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#33FFFFFF" />
+
+    <!-- 列表控件：id 必须是 lv_rank（PPT 第 10 页） -->
+    <ListView
+        android:id="@+id/lv_rank"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:layout_marginTop="4dp"
+        android:divider="#1AFFFFFF"
+        android:dividerHeight="1dp"
+        android:listSelector="@android:color/transparent"
+        android:scrollbars="vertical" />
 
-        <LinearLayout
-            android:id="@+id/rank_list"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
-    </ScrollView>
+    <!-- 空榜单提示，有数据时由 Activity 隐藏 -->
+    <TextView
+        android:id="@+id/tv_empty"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:text="@string/rank_empty"
+        android:textColor="#FF9FB3C8"
+        android:textSize="16sp"
+        android:visibility="gone" />
+
+    <Button
+        android:id="@+id/button_add"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="12dp"
+        android:text="@string/rank_add_record" />
 
     <Button
         android:id="@+id/button_back"
         android:layout_width="match_parent"
         android:layout_height="52dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="8dp"
         android:text="@string/back_to_menu" />
 </LinearLayout>

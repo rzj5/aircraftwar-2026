@@ -1,0 +1,7 @@
+$ curl -X POST http://127.0.0.1:8080/api/ranks -d '{"name":"test","score":100}'
+{"code":200,"msg":"ok","name":"test","score":100}
+[HTTP 200]
+
+$ curl http://127.0.0.1:8080/api/ranks
+[{"name":"test","score":100}]
+[HTTP 200]

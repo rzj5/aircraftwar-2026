@@ -1,0 +1,8 @@
+=== concurrency self-test ===
+[PASS] 1000 concurrent POSTs all 200  -> 0 errors
+      (2.18s, 458 req/s)
+[PASS] GET returns <= 20 after stress  -> len=20
+[PASS] still sorted DESC after stress  -> [1949, 1948, 1947, 1946, 1945]
+[PASS] TCP 10 rounds x 50 msgs forwarded in order  -> 10/10 rounds ok
+---
+RESULT: 4/4 checks passed

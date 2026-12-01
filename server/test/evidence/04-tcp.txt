@@ -1,0 +1,18 @@
+=== TCP battle server self-test against 127.0.0.1:8888 ===
+[PASS] player1 receives START  -> {"type": "START", "player": 1}
+[PASS] player2 receives START  -> {"type": "START", "player": 2}
+[PASS] rival receives SCORE 350  -> {"type": "SCORE", "score": 350}
+[PASS] sender does NOT get its own SCORE echoed  -> no frame within 0.6s
+[PASS] reverse direction SCORE 420  -> {"type": "SCORE", "score": 420}
+[PASS] third client gets ROOM_FULL  -> {"type": "ROOM_FULL"}
+[PASS] third connection closed by server  -> recv() == b''
+[PASS] first DEAD alone does not end the game  -> no GAMEOVER yet
+[PASS] player1 receives GAMEOVER  -> {"type": "GAMEOVER", "scores": [1200, 900], "winner": 1}
+[PASS] player2 receives GAMEOVER  -> {"type": "GAMEOVER", "scores": [1200, 900], "winner": 1}
+[PASS] tie -> winner=0  -> {"type": "GAMEOVER", "scores": [500, 500], "winner": 0}
+[PASS] tie broadcast reaches both  -> {"type": "GAMEOVER", "scores": [500, 500], "winner": 0}
+[PASS] rival notified after QUIT  -> {"type": "OPPONENT_LEFT"}
+[PASS] room reusable after disconnect (p1)  -> {"type": "START", "player": 1}
+[PASS] room reusable after disconnect (p2)  -> {"type": "START", "player": 2}
+---
+RESULT: 15/15 checks passed

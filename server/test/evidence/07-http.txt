@@ -1,0 +1,18 @@
+=== HTTP rank server self-test against http://127.0.0.1:8080/api/ranks ===
+[PASS] POST /api/ranks -> 200  -> status=200 body={"code":200,"msg":"ok","name":"test","score":9000001}
+[PASS] POST content-type json+utf8  -> application/json; charset=utf-8
+[PASS] GET /api/ranks -> 200  -> status=200
+[PASS] GET content-type json+utf8  -> application/json; charset=utf-8
+[PASS] GET body is JSON array containing test/9000001  -> [{"name":"test","score":9000001},{"name":"u19","score":1949},{"name":"u19","score":1948},{"name":"u19","score":1947},{"name":"u19","score":1946},{"name":"u19","score":1945},{"name":"u19","score":1944}
+[PASS] GET array sorted by score DESC  -> [9000001, 1949, 1948, 1947, 1946, 1945, 1944, 1943, 1942, 1941]
+[PASS] GET array length <= 20  -> len=20
+[PASS] GET ?limit=3 honoured  -> len=3
+[PASS] POST chinese name -> 200  -> status=200
+[PASS] chinese name round-trips without mojibake  -> [{"name":"胡欢欢","score":9000002},{"name":"test","score":9000001},{"name":"u19","score":1949},{"name":"u19","score":1948},{"name":"u19","score":1947},{"name":"u19","score":1946},{"name":"u19","score":1945},{"name":"u19","score":1944},{"name":"u19","score":1943},{"name":"u19","score":1942},{"name":"u19
+[PASS] new top score ranks first  -> [{"name": "\u80e1\u6b22\u6b22", "score": 9000002}, {"name": "test", "score": 9000001}]
+[PASS] POST empty name -> 400  -> status=400
+[PASS] POST missing score -> 400  -> status=400
+[PASS] ranks.txt persisted  -> C:\aircraftwar-2026\server\ranks.txt
+[PASS] ranks.txt uses name,score lines  -> ['# 飞机大战 云排行榜：每行 name,score（UTF-8），逗号与反斜杠以反斜杠转义', '胡欢欢,9000002', 'test,9000001', 'u19,1949']
+---
+RESULT: 15/15 checks passed

@@ -1,0 +1,15 @@
+[build] javac: /c/jdk/jdk-17.0.2/bin/javac.exe
+[build] 源文件 4 个：
+        src/main/java/BattleServer.java
+        src/main/java/RankHttpServer.java
+        src/main/java/RankStore.java
+        src/main/java/ServerMain.java
+[build] 编译成功 → out/
+        out/BattleServer$ClientHandler.class
+        out/BattleServer$Json.class
+        out/BattleServer.class
+        out/RankHttpServer$Json.class
+        out/RankHttpServer.class
+        out/RankStore$Rank.class
+        out/RankStore.class
+        out/ServerMain.class

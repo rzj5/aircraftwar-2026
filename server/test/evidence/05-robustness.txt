@@ -1,0 +1,9 @@
+=== robustness self-test against 127.0.0.1:8888 ===
+[PASS] pair gets START
+[PASS] garbage frames tolerated, connection still works  -> {"type": "SCORE", "score": 77}
+[PASS] garbage frames produce no error reply  -> no frame to sender
+[PASS] rival told OPPONENT_LEFT after RST  -> {"type": "OPPONENT_LEFT"}
+[PASS] accept loop survived, room reusable  -> {"type": "START", "player": 1} / {"type": "START", "player": 2}
+[PASS] single client not kicked (no timeout)  -> no ROOM_FULL / no close
+---
+RESULT: 6/6 checks passed

@@ -1,0 +1,11 @@
+# 运行时产物（不提交）
+out/
+*.class
+*.log
+# 排行榜数据文件（运行时生成，重启恢复用；不入库避免测试数据污染仓库）
+ranks.txt
+ranks_*.txt
+
+# 但 test/evidence/ 里的日志是交给老师复查的自测证据，要提交
+!test/evidence/
+!test/evidence/*.log

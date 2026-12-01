@@ -9,4 +9,65 @@
     <string name="rank_title">排行榜</string>
     <string name="music_switch">音乐 / 音效</string>
     <string name="back_to_menu">返回主菜单</string>
+
+    <!-- 实验4：排行榜页（ListView + BaseAdapter + 删除 + SQLite） -->
+    <string name="rank_title_with_difficulty">%1$s 得分排行榜</string>
+    <string name="rank_col_rank">排名</string>
+    <string name="rank_col_name">姓名</string>
+    <string name="rank_col_score">分数</string>
+    <string name="rank_col_time">时间</string>
+    <string name="rank_empty">暂无游戏记录，快去挑战一局吧！</string>
+    <string name="rank_add_record">＋ 添加记录</string>
+    <string name="rank_delete_desc">删除这条记录</string>
+    <string name="rank_dialog_name_hint">玩家姓名</string>
+    <string name="rank_dialog_score_hint">分数（纯数字）</string>
+    <string name="rank_dialog_default_name">匿名玩家</string>
+    <string name="rank_dialog_ok">添加</string>
+    <string name="rank_dialog_cancel">取消</string>
+    <string name="rank_added_toast">已添加：%1$s %2$d 分</string>
+
+    <!-- 实验5：网络编程与联机对战 -->
+    <string name="battle_title">联机对战</string>
+    <string name="cloud_rank_title">云排行榜</string>
+    <string name="battle_server_title">连接对战服务器</string>
+    <string name="battle_server_hint">手机与电脑连同一 WiFi，填电脑的局域网 IP（本机为 10.250.126.251）；模拟器才用 10.0.2.2。端口默认 8888。</string>
+    <string name="battle_host_label">服务器地址（IP）</string>
+    <string name="battle_port_label">端口</string>
+    <string name="battle_server_current">当前：%1$s:%2$d</string>
+    <string name="battle_server_button">服务器设置</string>
+    <string name="battle_connecting">正在连接 %1$s:%2$d …</string>
+    <string name="battle_connected">已连接服务器，等待对手加入…</string>
+    <string name="battle_started">对战开始！你是玩家 %1$d</string>
+    <string name="battle_opponent_score">对手：%1$d</string>
+    <string name="battle_opponent_score_pending">对手：--</string>
+    <string name="battle_opponent_left">对手已离开对战</string>
+    <string name="battle_room_full">房间已满（只能两人对战）</string>
+    <string name="battle_server_stop">服务器已关闭</string>
+    <string name="battle_error">连接失败：%1$s</string>
+    <string name="battle_retry">重试</string>
+    <string name="battle_exit">退出对战</string>
+    <string name="battle_result_title">对战结束</string>
+    <string name="battle_result_message">我的分数：%1$d\n对手分数：%2$d\n\n%3$s</string>
+    <string name="battle_result_win">🏆 你赢了！</string>
+    <string name="battle_result_lose">再接再厉，下次赢回来！</string>
+    <string name="battle_result_draw">势均力敌，平局！</string>
+    <string name="battle_save_and_rank">保存成绩并查看排行榜</string>
+    <string name="battle_connecting_short">连接中…</string>
+    <string name="battle_waiting_rival">已阵亡，等待对手结束…</string>
+    <string name="battle_result_opponent_left">对手中途离开，本局不判胜负</string>
+    <string name="cloud_rank_empty">云端暂无成绩，点「上传成绩」试试</string>
+    <string name="cloud_col_source">来源</string>
+    <string name="cloud_rank_source">云端</string>
+    <string name="cloud_refresh">刷新榜单</string>
+    <string name="cloud_upload_title">上传成绩</string>
+    <string name="cloud_loading">正在拉取云端榜单…</string>
+    <string name="cloud_loaded_count">已加载 %1$d 条云端成绩</string>
+    <string name="cloud_load_failed">拉取失败：%1$s\n当前地址：%2$s</string>
+    <string name="cloud_uploading">正在上传…</string>
+    <string name="cloud_upload_ok">已上传：%1$s %2$d 分</string>
+    <string name="cloud_upload_failed">上传失败：%1$s\n当前地址：%2$s</string>
+    <string name="cloud_server_title">云排行榜服务器地址</string>
+    <string name="cloud_server_hint">手机与电脑连同一 WiFi，填电脑的局域网 IP（本机为 http://10.250.126.251:8080）；模拟器才用 http://10.0.2.2:8080</string>
+    <string name="cloud_server_button">服务器设置</string>
+    <string name="cloud_server_current">服务器：%1$s</string>
 </resources>

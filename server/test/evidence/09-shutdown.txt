@@ -1,0 +1,11 @@
+[PASS] server started: 8888 listening
+[PASS] server started: 8080 listening
+[PASS] process alive before Ctrl+C
+[PASS] Ctrl+C delivered to server console  -> CTRL_C_EVENT delivered
+[PASS] process exits after Ctrl+C  -> exit code=130
+[PASS] shutdown hook ran  -> [09:52:06.238] 收到退出信号，正在关闭 8888 / 8080 ... | [09:52:06.240] 两个端口已释放，服务端已退出。
+[PASS] port 8888 released (rebindable)
+[PASS] port 8080 released (rebindable)
+---
+RESULT: 8/8 checks passed
+server log: C:\aircraftwar-2026\server\server_shutdown_test.log

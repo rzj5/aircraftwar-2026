@@ -40,6 +40,7 @@ import edu.hitsz.aircraftwar.entity.ScoreRecord;
 import edu.hitsz.aircraftwar.image.BitmapManager;
 import edu.hitsz.aircraftwar.music.MyMediaPlayer;
 import edu.hitsz.aircraftwar.music.MySoundPool;
+import edu.hitsz.aircraftwar.net.BattleClient;
 import edu.hitsz.aircraftwar.prop.BaseProp;
 import edu.hitsz.aircraftwar.prop.BombProp;
 import edu.hitsz.aircraftwar.prop.FreezeProp;
@@ -83,6 +84,14 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
     protected boolean superBossAlive = false;
     protected boolean gameOverFlag = false;
     protected static final int SUPER_BOSS_SCORE = 200;
+
+    /**
+     * 联机对战客户端（实验五）。为 {@code null} 表示单机模式，游戏循环与绘制完全不受影响。
+     * 由 GameActivity 在进入联机模式时注入。
+     */
+    protected volatile BattleClient battleClient;
+    /** 上一次上报给服务器的分数，避免每帧都发一包。 */
+    private int lastReportedScore = -1;
 
     private static final long TICK_INTERVAL = 40L;
 
@@ -397,6 +406,8 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
                     if (enemy.getHp() <= 0) {
                         enemy.vanish();
                         score += getEnemyScore(enemy);
+                        // 实验五：联机模式下分数变化立刻上报给服务器，由服务器转发给对手
+                        reportScoreIfChanged();
                         dropProp(enemy);
                         if (enemy instanceof SuperBoss) {
                             MyMediaPlayer.getInstance().play(R.raw.bgm);
@@ -540,11 +551,47 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
      */
     private void onGameOver() {
         running = false;
+        // 实验五：联机模式下先把最终分发给服务器（DEAD 帧），双方都 DEAD 时服务器才广播结算
+        BattleClient client = battleClient;
+        if (client != null) {
+            try {
+                client.sendDead(score);
+            } catch (Exception e) {
+                Log.e(TAG, "上报阵亡失败", e);
+            }
+        }
         MyMediaPlayer.getInstance().stop();
         MySoundPool.getInstance().play(soundGameOver);
         Message message = mainHandler.obtainMessage(MSG_GAME_OVER);
         message.obj = new GameResult(score, gameDifficulty);
         mainHandler.sendMessage(message);
+    }
+
+    // ==================== 实验五：联机对战 ====================
+
+    /**
+     * 注入联机客户端（{@code null} 表示单机）。只影响上报，不改变游戏循环与绘制。
+     */
+    public void setBattleClient(BattleClient client) {
+        this.battleClient = client;
+    }
+
+    /** 分数变化时上报一帧 SCORE；分数没变就不发，避免刷屏。 */
+    private void reportScoreIfChanged() {
+        BattleClient client = battleClient;
+        if (client == null) {
+            return;
+        }
+        int current = score;
+        if (current == lastReportedScore) {
+            return;
+        }
+        lastReportedScore = current;
+        try {
+            client.sendScore(current);
+        } catch (Exception e) {
+            Log.e(TAG, "上报分数失败", e);
+        }
     }
 
     /** 游戏结果：传给主线程保存成绩、跳转排行榜 */
