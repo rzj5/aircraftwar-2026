@@ -157,3 +157,37 @@ PPT 明确要求「数据视图分离」：Activity 与 Adapter 只依赖 `Score
 
 **实测结果**
 `gradle clean assembleDebug`/`assembleDebug` → BUILD SUCCESSFUL，APK 19,075,631 字节，已复制到交付路径。**按用户要求不在模拟器上实机验证**，视觉与操控效果待用户手机安装后确认。
+
+---
+
+## 第 7 轮　依据真机录屏的问题修复：菜单首屏、HUD、视觉缩放与碰撞解耦、子弹可见度
+
+**问题现象**
+用户提供真机录屏 `Screenrecording_20261201_101654.mp4`（1080×2400，19.76 s），逐秒抽帧通读后发现：
+1. 00:00–00:02 难度选择页首屏底部截断，音乐/音效开关需要下滑才能看到、碰到。
+2. 00:14–00:17 战斗 HUD（SCORE/LIFE）字号偏小、半透明底板偏暗，压在亮背景上可读性一般。
+3. 00:04–00:16 大型敌机（BossEnemy，原图 elitePro.png 100×83）在虚拟 512 宽中占位偏大，对比视觉缩小后的英雄机显得失衡。
+4. 全程子弹（原图 bullet_hero.png 10×25）与敌机相比不显眼，第6轮叠的半透明发光在亮云背景上对比不足。
+5. 回查第6轮改动发现一处隐患：`BitmapManager` 用 `createScaledBitmap` 缩图后，`AbstractFlyingObject.getWidth()/getHeight()` 在 `width == -1` 时取 `image.getWidth()`，英雄机与超级Boss的碰撞宽高/边界/子弹发射点被连带改变，违反"缩放只影响视觉"的约束。
+
+**原因**
+- 菜单 LinearLayout 顶部 padding 48dp + 图标 60dp + 标题/副标题 + 3×56dp 主按钮 + 3×50dp 功能按钮 + 各段 margin + Switch 总高度超过首屏可视高度；ScrollView 能滚动但开关不在首屏。
+- HUD 18f 字、176×50 底板（alpha 120）与亮云背景对比不足。
+- 第6轮只缩放了 HERO 与 SUPER_BOSS 的 Bitmap，`BOSS_ENEMY = decode(R.drawable.elite_pro)` 未做视觉缩放；同时缩放 Bitmap 改变了逻辑尺寸。
+- 子弹原图仅 10×25 px，10f 宽半透明光晕（alpha 180）在亮背景下不突出。
+
+**改动内容（均为最小改动，不改碰撞/血量/速度/得分/道具/生成规则，难度按钮 id 与监听不变）**
+- `image/BitmapManager.java`：全部实体 Bitmap 恢复加载原图（不再 `createScaledBitmap`）；新增三个只在绘制阶段使用的视觉缩放常量 `HERO_VISUAL_SCALE=0.58f`、`SUPER_BOSS_VISUAL_SCALE=0.50f`、`BOSS_ENEMY_VISUAL_SCALE=0.72f`。
+- `basic/AbstractFlyingObject.java`：新增 `public float getVisualScale()` 默认返回 1f；`getWidth()/getHeight()/forward()/crash()` 完全不变，逻辑尺寸仍按原图 100×83 / 300×200 / 100×83 计算。
+- `aircraft/HeroAircraft.java`、`aircraft/SuperBoss.java`、`aircraft/BossEnemy.java`：各自 override `getVisualScale()` 返回对应常量，不覆写任何逻辑方法。
+- `business/BaseGame.java`：新增 `drawFlyingObject()`，绘制时 `canvas.translate(locationX, locationY) + canvas.scale(visualScale, visualScale)` 后画原图，绘制完 restore；`paintObjects()` 与英雄机绘制统一走该方法；子弹叠高对比核心 + 描边（先 alpha235 的暖色圆角底，再白色 2px 核心），HUD 改为 20f 字 + 196×54 底板（alpha 165）。碰撞判定、敌人生成、计分、输入映射全部不变。
+- `res/layout/activity_main.xml`：压缩首屏高度——top padding 48→20dp、底 padding 32→12dp、图标 60→46dp、标题 34→28sp、副标题下边距 28→14dp、主按钮 56→50dp、次按钮 50→44dp、各段 margin 收紧；按钮 id 与 MainActivity 监听保持原样。
+
+**改动原因**
+第6轮的视觉缩放改正为纯绘制缩放，恢复与桌面版逐行一致的逻辑尺寸；录屏中确认的三处观感问题按"外观/布局层最小修改"处理，不触碰游戏平衡、网络功能与实验4/5成果，保证老师验收时功能口径一致。
+
+**实测结果（构建与静态检查，按用户要求不跑模拟器，真机由用户验证）**
+- 在工程 `android/` 目录下以 `JAVA_HOME=<JDK17> ANDROID_HOME=<SDK路径> gradle --no-daemon clean assembleDebug lintDebug` 构建 → `BUILD SUCCESSFUL in 44s`（45 actionable tasks），编译无错误。
+- lint XML 报告 `app/build/reports/lint-results-debug.xml`：40 issues，全部 Warning，Errors 0 / Fatal 0（与第4/5轮基线持平，无新增 Error/Fatal）。
+- APK `app/build/outputs/apk/debug/app-debug.apk` = 18,951,203 字节，已复制到本工作区 `aw/AircraftWar2026-exp45.apk` 供手机安装。
+- 视觉与操控效果待用户手机安装后确认；本次没有模拟器/真机运行证据，不声称"已验证通过"。

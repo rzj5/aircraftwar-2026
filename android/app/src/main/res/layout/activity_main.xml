@@ -11,14 +11,14 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:gravity="center_horizontal"
-        android:paddingTop="48dp"
-        android:paddingBottom="32dp"
+        android:paddingTop="20dp"
+        android:paddingBottom="12dp"
         android:paddingStart="28dp"
         android:paddingEnd="28dp">
 
         <ImageView
-            android:layout_width="72dp"
-            android:layout_height="60dp"
+            android:layout_width="56dp"
+            android:layout_height="46dp"
             android:src="@drawable/hero"
             android:scaleType="fitCenter"
             android:contentDescription="@string/game_title" />
@@ -28,7 +28,7 @@
             android:layout_height="wrap_content"
             android:text="@string/game_title"
             android:textColor="#FFFFFFFF"
-            android:textSize="34sp"
+            android:textSize="28sp"
             android:textStyle="bold"
             android:shadowColor="#FF0080B0"
             android:shadowDx="0"
@@ -42,8 +42,8 @@
             android:text="@string/game_subtitle"
             android:textColor="#FF9FD0FF"
             android:textSize="13sp"
-            android:layout_marginTop="6dp"
-            android:layout_marginBottom="28dp" />
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="14dp" />
 
         <TextView
             android:layout_width="match_parent"
@@ -54,12 +54,12 @@
             android:textStyle="bold"
             android:paddingStart="4dp"
             android:paddingEnd="4dp"
-            android:layout_marginBottom="10dp" />
+            android:layout_marginBottom="6dp" />
 
         <Button
             android:id="@+id/button_easy"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="50dp"
             android:background="@drawable/btn_mode"
             android:textColor="#FFFFFFFF"
             android:text="@string/mode_easy"
@@ -70,7 +70,7 @@
             android:id="@+id/button_normal"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="8dp"
             android:background="@drawable/btn_mode"
             android:textColor="#FFFFFFFF"
             android:text="@string/mode_normal"
@@ -81,7 +81,7 @@
             android:id="@+id/button_hard"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="8dp"
             android:background="@drawable/btn_mode"
             android:textColor="#FFFFFFFF"
             android:text="@string/mode_hard"
@@ -97,13 +97,13 @@
             android:textStyle="bold"
             android:paddingStart="4dp"
             android:paddingEnd="4dp"
-            android:layout_marginTop="30dp"
-            android:layout_marginBottom="10dp" />
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="6dp" />
 
         <Button
             android:id="@+id/button_rank"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
+            android:layout_height="44dp"
             android:background="@drawable/btn_secondary"
             android:textColor="#FFE6F6FF"
             android:text="@string/rank_title"
@@ -113,7 +113,7 @@
             android:id="@+id/button_battle"
             android:layout_width="match_parent"
             android:layout_height="50dp"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="7dp"
             android:background="@drawable/btn_secondary"
             android:textColor="#FFE6F6FF"
             android:text="@string/battle_title"
@@ -123,7 +123,7 @@
             android:id="@+id/button_cloud_rank"
             android:layout_width="match_parent"
             android:layout_height="50dp"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="7dp"
             android:background="@drawable/btn_secondary"
             android:textColor="#FFE6F6FF"
             android:text="@string/cloud_rank_title"
@@ -133,7 +133,7 @@
             android:id="@+id/switch_music"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="26dp"
+            android:layout_marginTop="12dp"
             android:text="@string/music_switch"
             android:textColor="#FFFFFFFF"
             android:textSize="15sp" />

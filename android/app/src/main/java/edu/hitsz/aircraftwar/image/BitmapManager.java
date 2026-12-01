@@ -9,6 +9,10 @@ import edu.hitsz.aircraftwar.R;
 /**
  * 图片资源管理：一次性 decode 并缓存全部 Bitmap（实验2 p24 第②个坑：不要每帧重复加载）。
  * 对应桌面版 edu.hitsz.application.ImageManager。
+ *
+ * 第7轮起，所有 Bitmap 均保持原图像素尺寸，不再用 createScaledBitmap 生成缓存图。
+ * 视觉大小由各实体 getVisualScale() 在绘制阶段控制，碰撞/边界/子弹发射点仍按原图尺寸计算，
+ * 与桌面版逐行一致。
  */
 public final class BitmapManager {
     public static Bitmap BG_EASY;
@@ -30,12 +34,12 @@ public final class BitmapManager {
     public static Bitmap FIRE_PLUS_PROP;
     public static Bitmap FREEZE_PROP;
 
-    private static boolean loaded = false;
+    /** 视觉缩放常量：只用于 canvas 绘制，不参与碰撞、边界与坐标计算。 */
+    public static final float HERO_VISUAL_SCALE = 0.58f;
+    public static final float SUPER_BOSS_VISUAL_SCALE = 0.50f;
+    public static final float BOSS_ENEMY_VISUAL_SCALE = 0.72f;
 
-    /** 玩家机显示尺寸（虚拟坐标 px）：原图 100×83，手机上等比缩到约 58×48。 */
-    private static final int HERO_W = 58;
-    /** Boss 显示尺寸：原图 300×200 缩到约 150×100，避免挡满屏幕。 */
-    private static final int BOSS_W = 150;
+    private static boolean loaded = false;
 
     private BitmapManager() {
     }
@@ -49,12 +53,12 @@ public final class BitmapManager {
         BG_NORMAL = decode(app, R.drawable.bg_normal);
         BG_HARD = decode(app, R.drawable.bg_hard);
 
-        HERO = scale(app, R.drawable.hero, HERO_W);
+        HERO = decode(app, R.drawable.hero);
         MOB_ENEMY = decode(app, R.drawable.mob);
         ELITE_ENEMY = decode(app, R.drawable.elite);
         ELITE_PLUS_ENEMY = decode(app, R.drawable.elite_plus);
         BOSS_ENEMY = decode(app, R.drawable.elite_pro);
-        SUPER_BOSS = scale(app, R.drawable.boss, BOSS_W);
+        SUPER_BOSS = decode(app, R.drawable.boss);
 
         HERO_BULLET = decode(app, R.drawable.bullet_hero);
         ENEMY_BULLET = decode(app, R.drawable.bullet_enemy);
@@ -70,15 +74,5 @@ public final class BitmapManager {
 
     private static Bitmap decode(Context context, int resId) {
         return BitmapFactory.decodeResource(context.getResources(), resId);
-    }
-
-    /** 按目标宽度等比缩放，用高采样保证缩图平滑（实验2 p24：图片只在加载时处理一次）。 */
-    private static Bitmap scale(Context context, int resId, int targetWidth) {
-        Bitmap src = decode(context, resId);
-        if (src == null || src.getWidth() <= targetWidth) {
-            return src;
-        }
-        int h = Math.max(1, Math.round(targetWidth * src.getHeight() / (float) src.getWidth()));
-        return Bitmap.createScaledBitmap(src, targetWidth, h, true);
     }
 }

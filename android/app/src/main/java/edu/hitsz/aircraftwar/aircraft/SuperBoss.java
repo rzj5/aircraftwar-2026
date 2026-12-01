@@ -24,4 +24,10 @@ public class SuperBoss extends AbstractAircraft {
             setSpeedX(-getSpeedX());
         }
     }
+
+    /** 第7轮：视觉缩小到 50%，碰撞宽高仍取原图 300×200。 */
+    @Override
+    public float getVisualScale() {
+        return edu.hitsz.aircraftwar.image.BitmapManager.SUPER_BOSS_VISUAL_SCALE;
+    }
 }

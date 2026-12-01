@@ -144,11 +144,12 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
 
         textPaint.setColor(Color.WHITE);
         textPaint.setAntiAlias(true);
-        textPaint.setTextSize(18f);
+        textPaint.setTextSize(20f);
         textPaint.setShadowLayer(4f, 1f, 1f, Color.BLACK);
-        bulletGlowPaint.setColor(Color.argb(180, 160, 240, 255));
+        // 第7轮：光晕改为不透明描边 + 明亮核心，保证子弹在亮背景上也可见。
+        bulletGlowPaint.setColor(Color.argb(235, 255, 245, 145));
         bulletGlowPaint.setStyle(Paint.Style.FILL);
-        hudPaint.setColor(Color.argb(120, 0, 0, 0));
+        hudPaint.setColor(Color.argb(165, 0, 0, 0));
 
         holder = getHolder();
         holder.addCallback(this);
@@ -315,29 +316,41 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
         paintObjects(canvas, enemyAircrafts);
         paintObjects(canvas, props);
         if (BitmapManager.HERO != null) {
-            canvas.drawBitmap(BitmapManager.HERO,
-                    heroAircraft.getLocationX() - BitmapManager.HERO.getWidth() / 2f,
-                    heroAircraft.getLocationY() - BitmapManager.HERO.getHeight() / 2f, null);
+            drawFlyingObject(canvas, heroAircraft);
         }
-        canvas.drawRoundRect(new RectF(4, 4, 176, 50), 8f, 8f, hudPaint);
-        canvas.drawText("SCORE: " + score, 10, 23, textPaint);
-        canvas.drawText("LIFE: " + heroAircraft.getHp(), 10, 45, textPaint);
+        canvas.drawRoundRect(new RectF(4, 4, 196, 54), 8f, 8f, hudPaint);
+        canvas.drawText("SCORE: " + score, 10, 24, textPaint);
+        canvas.drawText("LIFE: " + heroAircraft.getHp(), 10, 48, textPaint);
+    }
+
+    /** 按视觉缩放绘制，逻辑尺寸（碰撞/边界/发射点）不受影响。 */
+    private void drawFlyingObject(Canvas canvas, AbstractFlyingObject o) {
+        Bitmap img = o.getImage();
+        if (img == null) {
+            return;
+        }
+        float s = o.getVisualScale();
+        float cx = o.getLocationX();
+        float cy = o.getLocationY();
+        canvas.save();
+        canvas.translate(cx, cy);
+        canvas.scale(s, s);
+        canvas.drawBitmap(img, -img.getWidth() / 2f, -img.getHeight() / 2f, null);
+        canvas.restore();
+        // 子弹原图仅 10×25 像素，叠高对比核心+描边，只改绘制不改碰撞盒。
+        if (o instanceof edu.hitsz.aircraftwar.bullet.BaseBullet) {
+            float hw = img.getWidth() * s / 2f;
+            float hh = img.getHeight() * s / 2f;
+            canvas.drawRoundRect(new RectF(cx - hw - 3f, cy - hh,
+                    cx + hw + 3f, cy + hh), 3f, 3f, bulletGlowPaint);
+            canvas.drawRoundRect(new RectF(cx - 1f, cy - hh,
+                    cx + 1f, cy + hh), 1f, 1f, textPaint);
+        }
     }
 
     private void paintObjects(Canvas canvas, List<? extends AbstractFlyingObject> list) {
         for (AbstractFlyingObject o : list) {
-            Bitmap img = o.getImage();
-            if (img == null) {
-                continue;
-            }
-            float x = o.getLocationX() - img.getWidth() / 2f;
-            float y = o.getLocationY() - img.getHeight() / 2f;
-            canvas.drawBitmap(img, x, y, null);
-            // 子弹原图很细，叠一条半透明发光轨迹，真机上更容易看清（不改碰撞与速度）
-            if (o instanceof edu.hitsz.aircraftwar.bullet.BaseBullet) {
-                canvas.drawRoundRect(new RectF(x + img.getWidth() / 2f - 3f, y,
-                        x + img.getWidth() / 2f + 3f, y + img.getHeight()), 3f, 3f, bulletGlowPaint);
-            }
+            drawFlyingObject(canvas, o);
         }
     }
 

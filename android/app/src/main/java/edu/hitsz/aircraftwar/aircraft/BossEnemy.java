@@ -42,4 +42,10 @@ public class BossEnemy extends AbstractAircraft {
             setSpeedX(-getSpeedX());
         }
     }
+
+    /** 第7轮：视觉缩小到 72%，碰撞宽高仍取原图 100×83。 */
+    @Override
+    public float getVisualScale() {
+        return edu.hitsz.aircraftwar.image.BitmapManager.BOSS_ENEMY_VISUAL_SCALE;
+    }
 }

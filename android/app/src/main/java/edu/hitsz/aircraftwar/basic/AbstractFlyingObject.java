@@ -102,6 +102,14 @@ public abstract class AbstractFlyingObject {
         return image;
     }
 
+    /**
+     * 视觉缩放系数：默认 1，只影响绘制，不参与碰撞、边界、坐标与子弹发射点计算。
+     * 第7轮：恢复原图作为碰撞尺寸，把第6轮对英雄机/超级Boss的缩放改为纯视觉缩放。
+     */
+    public float getVisualScale() {
+        return 1f;
+    }
+
     public int getWidth() {
         if (width == -1) {
             width = image == null ? 0 : image.getWidth();

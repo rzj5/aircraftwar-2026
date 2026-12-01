@@ -38,4 +38,10 @@ public class HeroAircraft extends AbstractAircraft {
     public void forward() {
         // 英雄机由触屏输入控制，不走自动位移
     }
+
+    /** 第7轮：视觉缩小到 58%，碰撞宽高仍取原图 100×83。 */
+    @Override
+    public float getVisualScale() {
+        return edu.hitsz.aircraftwar.image.BitmapManager.HERO_VISUAL_SCALE;
+    }
 }
