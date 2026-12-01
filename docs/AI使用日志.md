@@ -77,7 +77,35 @@
 - **采纳了什么**：先算了帧率账——渲染是 16ms 一帧（约 60fps），所以 `speedY=5` 相当于 300px/s，在 768 高的设计坐标里 2.5 秒就飞到底；而敌机子弹 `speed=12` 是 720px/s，1 秒就打穿全屏。更要命的是 `shootProcess` 里英雄机和**所有**敌机共用同一个 `shootCycle`，等于每 15~25 帧全屏敌机同时开火，这才是"子弹太多"的根因。
 - **我改了什么**：把敌机的射击节奏拆成独立的 `enemyShootCycle`（简单 55 / 普通 45 / 困难 35 帧），英雄机仍按自己的 `shootCycle`；三个模式各自加了 `enemySpeedMul / enemyHpMul / enemyBulletSpeedMul`，在 `BaseGame.addEnemy()` 里统一乘到工厂产出的敌机上；敌机血量倍率用新加的 `AbstractAircraft.scaleHp()` 同时缩放 `maxHp` 和 `hp`（只改 hp 会被 `setHp` 的上限夹住，也会被加血道具补回原值）；`restartGame()` 里补了 `enemyShootCounter` 归零。
 
+# AI 使用日志（实验四 · 排行榜与 SQLite 存储）
+
+## 13. 排行榜用文件存还是数据库存
+
+- **原本想怎么做**：直接把 Windows 端的 `ScoreDaoImpl` 用 `PrintWriter` 复刻一份搬到 Android，写进 `getFilesDir()` 下一个记录文件就完事。
+- **采纳了什么**：指导书知识点 2 讲了文件存储的三个局限（只能整体读写、没法按条件检索、文件损坏就全丢），又明确要求"换成数据库只需替换 DAO 实现类"。于是保留 `ScoreDao` 接口 + 两套实现（`FileScoreDao` / `DbScoreDao`），由 `ScoreDaoFactory` 决定运行时用哪个，默认走 SQLite。
+- **我改了什么**：接口收敛成三个方法 `getAllRecords(difficulty)` / `addRecord` / `deleteRecord`；文件版用 `\t` 分隔五列、删除是"整体读→过滤→整体写回"，正好把指导书说的局限演出来；数据库版把排序交给 SQL（`score DESC, time DESC`），`Cursor` 在 `finally` 里 close。
+
+## 14. 删除一行怎么才算"同步移除数据源"
+
+- **原本想怎么做**：点了删除就 `records.remove(position); notifyDataSetChanged()`。
+- **采纳了什么**：ListView 复用 `convertView`，`getView` 里如果直接捕获 `position` 做删除，列表滚动后点一个可能删到另一个。改成在 `getView` 里捕获当行的 `ScoreRecord` 对象，点击时用 `records.indexOf(record)` 回查真实位置。
+- **我改了什么**：删除顺序定为"先落库 `dao.deleteRecord(id)` → 再从内存列表移除 → 最后 `notifyDataSetChanged()`"；删到空时回调给页面显示"暂无记录"空态。
+
+## 15. 排行榜要不要能筛难度
+
+- **原本想怎么做**：只做一个总榜，照着指导书"第一名高亮"简单实现。
+- **采纳了什么**：指导书只有总榜，但游戏本身分三个难度、分数不可比，所以加了四个 chip（全部/简单/中等/困难）作为筛选入口，默认看全部；`rank` 表相应多了一列 `difficulty`（比指导书示例多）。
+- **我改了什么**：`ScoreRecord` 加了 `long id`（删除要用 id 而不是名次，避免文件版与数据库版语义打架）、时间改存 `String`（绕开 `java.time` 的兼容问题）、并加 `getDifficultyLabel()` 把 `easy/normal/hard` 映射成中文；`getAllRecords(null)` 表示总榜，`getAllRecords("easy")` 表示只查简单模式。
+
+## 16. 结算时玩家名字从哪来
+
+- **原本想怎么做**：结算框只显示分数，名字写死成"玩家"。
+- **采纳了什么**：名字写死排行榜里全是"玩家"，没意义。于是把结算框从 `setMessage` 改成自定义布局，加一个 `EditText`（默认填上次用的名字，空则回落"玩家"）。
+- **我改了什么**：三个按钮（再来一局 / 查看排行榜 / 返回首页）**都先落库**，用 `scoreSaved` 标志保证一局只写一条；"查看排行榜"跳 `RankActivity` 后 `finish()` 掉游戏页；输入框默认不弹软键盘（`SOFT_INPUT_STATE_ALWAYS_HIDDEN`），避免把按钮顶出屏幕。
+
 ## 尚未采纳 / 自己判断后放弃的建议
 
 - 建议用模拟器替代真机：指导书写明"鼓励使用真机"，最终用 Redmi 真机（Android 15 / API 35）验证，放弃装模拟器。
 - 建议把 `ui` 包里的难度选择页一起搬过来：属于实验三范围，本次不迁移。
+- 建议排行榜只显示前 10 名：指导书没要求、用户也没提，保留全部记录可滚动查看。
+- 建议把排行榜读写放子线程：当前数据量只有几十条，SQLite 本地读写耗时可忽略，为保持与指导书示例一致仍在主线程完成。

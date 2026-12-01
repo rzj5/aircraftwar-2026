@@ -36,6 +36,14 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btnNormal).setOnClickListener(v -> startGame("normal"));
         findViewById(R.id.btnHard).setOnClickListener(v -> startGame("hard"));
 
+        // 排行榜入口（实验四）
+        findViewById(R.id.btnRank).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, RankActivity.class));
+            }
+        });
+
         btnMusic = findViewById(R.id.btnMusic);
         btnMusic.setOnClickListener(new View.OnClickListener() {
             @Override

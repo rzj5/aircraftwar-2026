@@ -28,6 +28,12 @@
             android:screenOrientation="portrait"
             android:theme="@style/Theme.AircraftWar2026" />
 
+        <activity
+            android:name=".RankActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.AircraftWar2026" />
+
         <service
             android:name=".music.MusicService"
             android:exported="false" />
