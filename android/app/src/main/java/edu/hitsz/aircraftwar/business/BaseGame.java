@@ -6,6 +6,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Rect;
+import android.graphics.RectF;
 import android.os.Handler;
 import android.os.Message;
 import android.util.Log;
@@ -106,6 +107,10 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
     private float offsetY = 0f;
 
     private final Paint textPaint = new Paint();
+    /** 子弹高亮：原图只有 10×25 px，在手机上太细，补一层发光核心提高可见度。 */
+    private final Paint bulletGlowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    /** HUD 半透明底板，避免红字压在亮背景上看不清。 */
+    private final Paint hudPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Handler mainHandler;
 
     private int soundBulletHit;
@@ -137,9 +142,13 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
         scoreDao = new ScoreDaoImpl(context, difficulty);
         initBackground();
 
-        textPaint.setColor(Color.RED);
+        textPaint.setColor(Color.WHITE);
         textPaint.setAntiAlias(true);
-        textPaint.setTextSize(22f);
+        textPaint.setTextSize(18f);
+        textPaint.setShadowLayer(4f, 1f, 1f, Color.BLACK);
+        bulletGlowPaint.setColor(Color.argb(180, 160, 240, 255));
+        bulletGlowPaint.setStyle(Paint.Style.FILL);
+        hudPaint.setColor(Color.argb(120, 0, 0, 0));
 
         holder = getHolder();
         holder.addCallback(this);
@@ -310,7 +319,8 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
                     heroAircraft.getLocationX() - BitmapManager.HERO.getWidth() / 2f,
                     heroAircraft.getLocationY() - BitmapManager.HERO.getHeight() / 2f, null);
         }
-        canvas.drawText("SCORE: " + score, 10, 25, textPaint);
+        canvas.drawRoundRect(new RectF(4, 4, 176, 50), 8f, 8f, hudPaint);
+        canvas.drawText("SCORE: " + score, 10, 23, textPaint);
         canvas.drawText("LIFE: " + heroAircraft.getHp(), 10, 45, textPaint);
     }
 
@@ -320,9 +330,14 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
             if (img == null) {
                 continue;
             }
-            canvas.drawBitmap(img,
-                    o.getLocationX() - img.getWidth() / 2f,
-                    o.getLocationY() - img.getHeight() / 2f, null);
+            float x = o.getLocationX() - img.getWidth() / 2f;
+            float y = o.getLocationY() - img.getHeight() / 2f;
+            canvas.drawBitmap(img, x, y, null);
+            // 子弹原图很细，叠一条半透明发光轨迹，真机上更容易看清（不改碰撞与速度）
+            if (o instanceof edu.hitsz.aircraftwar.bullet.BaseBullet) {
+                canvas.drawRoundRect(new RectF(x + img.getWidth() / 2f - 3f, y,
+                        x + img.getWidth() / 2f + 3f, y + img.getHeight()), 3f, 3f, bulletGlowPaint);
+            }
         }
     }
 

@@ -32,6 +32,11 @@ public final class BitmapManager {
 
     private static boolean loaded = false;
 
+    /** 玩家机显示尺寸（虚拟坐标 px）：原图 100×83，手机上等比缩到约 58×48。 */
+    private static final int HERO_W = 58;
+    /** Boss 显示尺寸：原图 300×200 缩到约 150×100，避免挡满屏幕。 */
+    private static final int BOSS_W = 150;
+
     private BitmapManager() {
     }
 
@@ -44,12 +49,12 @@ public final class BitmapManager {
         BG_NORMAL = decode(app, R.drawable.bg_normal);
         BG_HARD = decode(app, R.drawable.bg_hard);
 
-        HERO = decode(app, R.drawable.hero);
+        HERO = scale(app, R.drawable.hero, HERO_W);
         MOB_ENEMY = decode(app, R.drawable.mob);
         ELITE_ENEMY = decode(app, R.drawable.elite);
         ELITE_PLUS_ENEMY = decode(app, R.drawable.elite_plus);
         BOSS_ENEMY = decode(app, R.drawable.elite_pro);
-        SUPER_BOSS = decode(app, R.drawable.boss);
+        SUPER_BOSS = scale(app, R.drawable.boss, BOSS_W);
 
         HERO_BULLET = decode(app, R.drawable.bullet_hero);
         ENEMY_BULLET = decode(app, R.drawable.bullet_enemy);
@@ -65,5 +70,15 @@ public final class BitmapManager {
 
     private static Bitmap decode(Context context, int resId) {
         return BitmapFactory.decodeResource(context.getResources(), resId);
+    }
+
+    /** 按目标宽度等比缩放，用高采样保证缩图平滑（实验2 p24：图片只在加载时处理一次）。 */
+    private static Bitmap scale(Context context, int resId, int targetWidth) {
+        Bitmap src = decode(context, resId);
+        if (src == null || src.getWidth() <= targetWidth) {
+            return src;
+        }
+        int h = Math.max(1, Math.round(targetWidth * src.getHeight() / (float) src.getWidth()));
+        return Bitmap.createScaledBitmap(src, targetWidth, h, true);
     }
 }

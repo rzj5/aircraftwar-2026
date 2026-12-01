@@ -134,3 +134,26 @@ PPT 明确要求「数据视图分离」：Activity 与 Adapter 只依赖 `Score
 - 服务端 PC 自测 9 组 / 48 断言全过：TCP 15/15、HTTP 15/15、健壮性 6/6、并发 4/4（约 374 req/s）、重启恢复、Ctrl+C 端口释放。
 - 客户端：`gradle clean assembleDebug` → `BUILD SUCCESSFUL in 23s`，APK 18,947,538 字节；`lintDebug` → `BUILD SUCCESSFUL`，Errors 0 / Fatal 0 / Warnings 39；Manifest 权限与 Cleartext、线程边界、换行分帧、失败兜底、计分上报挂点均已静态审查通过。
 - **按用户 2026-12-01 最新要求，未再启动模拟器做双端联调**；双端配对、实时同步、结算在手机上的表现留给用户在真机上验证。详见 `aw/test-report.md`。
+
+---
+
+## 第 6 轮　真机反馈修复：模型尺寸、子弹可见度、菜单视觉
+
+**问题现象**
+用户真机截图反馈三点：① 英雄机与 Boss 在屏幕上过大（英雄机几乎占满屏宽）；② 子弹几乎看不见；③ 开始的难度选择页过于简陋，与成熟射击游戏差距明显。
+
+**原因**
+- 桌面版 512×768 虚拟坐标下的原图（英雄机 100×83、Boss 300×200）在高分屏等比放大后视觉过大；子弹原图仅 10×25 px，缩放后只有几像素宽，且红色 HUD 字压在亮背景上对比度差。
+- `activity_main.xml` 是默认 Button 竖排，没有主题化设计；参考了 GitHub 上成熟的雷电类项目 `HurTeng/StormPlane`（SurfaceView 纵版射击，深色仪表盘/高对比战斗配色）的视觉方向后重做菜单。
+
+**改动内容**
+- `image/BitmapManager.java`：新增 `scale()` 方法，加载时一次性把英雄机缩到 58 px 宽、超级 Boss 缩到 150 px 宽（高采样缩放，符合实验2 p24「图片只 decode 一次并缓存」）。
+- `business/BaseGame.java`：HUD 改为半透明圆角底板 + 白色带阴影文字（不再红色裸字）；子弹绘制时叠加一条半透明发光轨迹（`bulletGlowPaint`），碰撞与速度逻辑不变。
+- `res/layout/activity_main.xml`：重做难度选择页——深空背景 `bg_menu.xml`（bg_easy + 深色渐变遮罩）、战机图标、分组标题「选择作战难度 / 其他功能」、全宽主按钮 `btn_mode.xml`（青蓝渐变+描边+按下态）、次按钮 `btn_secondary.xml`、更清晰的音乐开关。
+- 参考来源：`https://github.com/HurTeng/StormPlane`（1,075★，雷电类 SurfaceView 射击游戏，战斗特效与 UI 配色成熟）。仅借鉴视觉方向，未引入其代码或资源。
+
+**改动原因**
+只针对用户反馈的三点做最小修改：缩放和发光都在加载/绘制层，不改游戏逻辑、碰撞判定和实验4/5的网络代码；菜单只换布局与 drawable，所有按钮 id 与监听保持不变。
+
+**实测结果**
+`gradle clean assembleDebug`/`assembleDebug` → BUILD SUCCESSFUL，APK 19,075,631 字节，已复制到交付路径。**按用户要求不在模拟器上实机验证**，视觉与操控效果待用户手机安装后确认。

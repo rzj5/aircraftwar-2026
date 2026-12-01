@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/bg_easy" />
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#CC061528"
+                android:centerColor="#990B1E33"
+                android:endColor="#E5030B16" />
+        </shape>
+    </item>
+</layer-list>
